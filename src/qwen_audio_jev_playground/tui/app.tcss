@@ -1,0 +1,45 @@
+/* What widgets share. Each widget keeps its own layout in DEFAULT_CSS. */
+
+* {
+    scrollbar-size-vertical: 1;
+}
+
+/* A frame turns blue while the focus is inside it. */
+.frame {
+    border: round $border-blurred;
+    border-title-style: dim;
+    &:focus-within {
+        border: round $border;
+        border-title-color: $border;
+        border-title-style: none;
+    }
+}
+
+/* A section starts under a rule that carries its title. */
+.section {
+    border: none;
+    border-top: solid $border-blurred;
+    border-title-color: $text;
+    border-title-style: bold;
+}
+
+/* A dialog floats in the middle, framed in blue, or in red when it warns. */
+ModalScreen {
+    align: center middle;
+}
+
+.dialog {
+    height: auto;
+    max-height: 80%;
+    border: round $border;
+    border-title-color: $border;
+    background: $background;
+    &.-danger {
+        border: round $error;
+    }
+}
+
+DataTable:ansi > .datatable--header {
+    background: transparent;
+    text-style: dim;
+}

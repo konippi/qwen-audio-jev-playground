@@ -1,0 +1,141 @@
+[project]
+name = "qwen-audio-jev-playground"
+version = "0.1.0"
+description = "Try Qwen-Audio-3.1-Jev-Tiny tasks on CPU"
+readme = "README.md"
+requires-python = ">=3.15"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["audio", "qwen", "speech", "textual", "tui"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+]
+dependencies = [
+    "huggingface-hub>=2.0",
+    "platformdirs>=4.14",
+    "pydantic>=2.14.4",
+    "sounddevice>=0.5",
+    "textual>=8.2.8,<9",
+    "typer>=0.29.3",
+]
+
+[project.urls]
+Repository = "https://github.com/konippi/qwen-audio-jev-playground"
+Issues = "https://github.com/konippi/qwen-audio-jev-playground/issues"
+
+[project.scripts]
+qwen-audio-jev-playground = "qwen_audio_jev_playground.cli:app"
+
+[dependency-groups]
+inference = [
+    "qwen-audio-jev; sys_platform == 'linux'",
+    "torch>=2.15; sys_platform == 'linux'",
+    "transformers>=5.20; sys_platform == 'linux'",
+    "accelerate>=1.16; sys_platform == 'linux'",
+    "safetensors>=0.8; sys_platform == 'linux'",
+]
+dev = [
+    "coverage>=7.17",
+    "hypothesis>=6.170.27",
+    "prek>=0.5",
+    "pytest>=9.2",
+    "pytest-asyncio>=1.5",
+    "pytest-textual-snapshot>=1.0.0",
+    "pytest-timeout>=2.4",
+    "ruff>=0.17.6",
+    "ty>=0.0.112",
+    "typos>=1.52",
+    "zizmor>=1.33",
+]
+mutation-test = ["mutmut>=3.9"]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-version = ">=0.13"
+environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+required-environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+exclude-newer = "4 days"
+no-build-package = ["hypothesis"]
+
+[tool.uv.sources]
+qwen-audio-jev = { path = "third_party/qwen-audio-jev", editable = true }
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["third_party"]
+
+[tool.ruff.lint]
+select = [
+    "F", "E", "W", "I", "N", "D", "UP",
+    "ASYNC", "B", "BLE", "C4", "G", "LOG", "PIE", "PT", "PTH", "RET", "SIM", "T20", "TID",
+    "FURB", "PERF", "PGH", "PLC0415", "PLE", "RUF",
+]
+ignore = ["D105", "D107"]
+per-file-ignores = { "tests/**" = ["D"] }
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+require-lazy = ["torch", "transformers", "qwen_audio_jev", "huggingface_hub", "pydantic", "sounddevice"]
+
+[tool.mutmut]
+source_paths = ["src/qwen_audio_jev_playground/"]
+do_not_mutate = ["*/__main__.py", "*/model.py", "*/server.py"]
+also_copy = ["third_party/qwen-audio-jev/examples"]
+pytest_add_cli_args = ["--hypothesis-profile=mutation-test"]
+
+[tool.ty.src]
+exclude = ["third_party/"]
+
+[tool.ty.analysis]
+allowed-unresolved-imports = ["torch", "transformers.**", "qwen_audio_jev.**"]
+
+[tool.pytest]
+minversion = "9.2"
+testpaths = ["tests/unit"]
+addopts = ["-ra", "--import-mode=importlib"]
+strict = true
+filterwarnings = [
+    "error",
+    "ignore:datetime.datetime.utcnow:DeprecationWarning:pytest_textual_snapshot",
+]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+timeout = "300"
+
+[tool.coverage.run]
+branch = true
+patch = ["subprocess"]
+source_pkgs = ["qwen_audio_jev_playground"]
+omit = ["*/__main__.py", "*/model.py", "*/server.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 95

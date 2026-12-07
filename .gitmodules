@@ -1,0 +1,4 @@
+[submodule "qwen-audio-jev"]
+	path = third_party/qwen-audio-jev
+	url = https://github.com/QwenAudio/Qwen-Audio-Jev.git
+	shallow = true

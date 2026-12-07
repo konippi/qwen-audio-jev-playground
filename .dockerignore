@@ -1,0 +1,10 @@
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src/
+!third_party/qwen-audio-jev/
+third_party/qwen-audio-jev/.git
+third_party/qwen-audio-jev/examples
+**/__pycache__
