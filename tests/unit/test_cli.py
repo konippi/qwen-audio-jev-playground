@@ -3,6 +3,7 @@ import sys
 from functools import partial
 
 import pytest
+from rich.text import Text
 from typer.testing import CliRunner
 
 from qwen_audio_jev_playground import container, examples, microphone, questions
@@ -34,7 +35,7 @@ def preflight(monkeypatch, tmp_path):
 def test_usage_errors(args, message):
     result = CliRunner().invoke(app, args)
     assert result.exit_code == 2
-    assert message in result.output.lower()
+    assert message in Text.from_ansi(result.output).plain.lower()
 
 
 def test_the_tools_are_checked_before_anything_is_downloaded(preflight):

@@ -49,6 +49,7 @@ def run_argv(inputs: Path, name: str, limits: Limits) -> list[str]:
     ]
     return [
         "docker", "run", "--rm", "--init", "--interactive", "--name", name,
+        "--user", f"{os.getuid()}:{os.getgid()}",
         "--network", "none", "--read-only", "--tmpfs", "/tmp:size=2g,nosuid,nodev",
         "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--pids-limit", "512",
         "--cpus", str(limits.cpus), "--memory", limits.memory, "--memory-swap", limits.memory,

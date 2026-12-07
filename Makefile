@@ -1,7 +1,7 @@
 -include .env
 
 TASK ?= emotion
-IMAGE := qwen-audio-jev-playground:$(shell uv version --short)
+IMAGE := qwen-audio-jev-playground:$(shell uv version --short --color never)
 DIGEST_LABEL := qwen-audio-jev-playground.source-digest
 SOURCE_DIGEST = $$(find Dockerfile .dockerignore pyproject.toml uv.lock src third_party/qwen-audio-jev -type f \
   -not -name .git -not -name .DS_Store -not -path '*/__pycache__/*' -print0 \
