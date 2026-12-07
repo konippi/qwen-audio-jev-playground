@@ -1,12 +1,9 @@
 # syntax=docker/dockerfile:1
 # check=error=true
 
-ARG PYTHON_IMAGE=python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
-ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb
+FROM ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb AS uv
 
-FROM ${UV_IMAGE} AS uv
-
-FROM ${PYTHON_IMAGE} AS base
+FROM python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS base
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
@@ -60,13 +57,11 @@ ENV PATH=/opt/venv/bin:$PATH \
 ARG GIT_COMMIT=unknown
 ARG SOURCE_DIGEST=unknown
 ARG SOURCE_URL=""
-ARG PYTHON_IMAGE
 LABEL org.opencontainers.image.title="qwen-audio-jev-playground" \
       org.opencontainers.image.description="CPU playground for Qwen-Audio-3.1-Jev-Tiny (weights not included)" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.revision="${GIT_COMMIT}" \
       org.opencontainers.image.source="${SOURCE_URL}" \
-      org.opencontainers.image.base.name="${PYTHON_IMAGE}" \
       qwen-audio-jev-playground.source-digest="${SOURCE_DIGEST}"
 
 USER appuser
