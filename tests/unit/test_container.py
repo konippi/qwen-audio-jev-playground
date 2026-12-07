@@ -1,3 +1,4 @@
+import os
 import subprocess
 from importlib.metadata import version
 
@@ -18,6 +19,7 @@ def test_run_argv_isolates_the_container(tmp_path, monkeypatch):
     root = tmp_path.resolve()
     assert argv == [
         "docker", "run", "--rm", "--init", "--interactive", "--name", "box",
+        "--user", f"{os.getuid()}:{os.getgid()}",
         "--network", "none", "--read-only", "--tmpfs", "/tmp:size=2g,nosuid,nodev",
         "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--pids-limit", "512",
         "--cpus", "3", "--memory", "6g", "--memory-swap", "6g",
