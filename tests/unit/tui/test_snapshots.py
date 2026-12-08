@@ -30,15 +30,14 @@ def _still_clocks(monkeypatch, clock):
 
 
 @pytest.fixture
-def ready(until, loaded, settle):
-    """Wait for the model, press `keys`, then let the screen settle."""
+def ready(until, loaded):
+    """Wait for the model, press `keys`, then wait until `done`."""
 
     def after(*keys, done=lambda app: True):
         async def run(pilot):
             await loaded(pilot)
             await pilot.press(*keys)
             await until(pilot, lambda: done(pilot.app))
-            await settle(pilot)
 
         return run
 

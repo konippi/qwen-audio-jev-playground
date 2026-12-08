@@ -39,6 +39,7 @@ async def test_a_reported_release_of_space_ends_a_hold_or_locks_a_tap(
         screen = app.screen
         press, release = events.Key("space", " "), KeyReleased("space")
         release.time = press.time + after
+        app.post_message(KeyReleased("space"))  # An earlier release, so no repeat is awaited
         app.post_message(press)
         await pilot.pause()
         app.post_message(release)

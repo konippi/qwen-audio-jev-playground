@@ -22,7 +22,7 @@ from qwen_audio_jev_playground.tasks import Choice, Example, Score, Summary, Yes
 from qwen_audio_jev_playground.tui.app import PlaygroundApp
 from qwen_audio_jev_playground.tui.push_to_talk import TalkState, tap_window
 from qwen_audio_jev_playground.tui.screens import MainScreen
-from qwen_audio_jev_playground.tui.widgets import recording_timer
+from qwen_audio_jev_playground.tui.widgets import recording_timer, try_pane
 
 VERDICT = ChoiceResult("neutral", (("neutral", 0.9), ("happy", 0.1)))
 EXAMPLES = tuple(
@@ -241,16 +241,11 @@ def loaded(until):
 
 
 @pytest.fixture
-def settle():
-    """Wait out a few microphone chunks, so the meter shows where it rests."""
-    return lambda pilot: pilot.pause(4 * CHUNK_S)
-
-
-@pytest.fixture
 def clock(monkeypatch):
-    """A settable clock for the recording timer, without touching the event loop's."""
+    """A settable clock for the times the screen counts, without touching the event loop's."""
     now = [0.0]
-    monkeypatch.setattr(recording_timer, "time", SimpleNamespace(monotonic=lambda: now[0]))
+    for module in (recording_timer, try_pane):
+        monkeypatch.setattr(module, "time", SimpleNamespace(monotonic=lambda: now[0]))
     return now
 
 
