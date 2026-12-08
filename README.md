@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/playground.png" alt="The playground after answering three example clips of the emotion task" width="800">
+  <img src="assets/playground.gif" alt="The playground recording a CREMA-D clip and answering the emotion task" width="800">
 </p>
 
 ## Requirements
