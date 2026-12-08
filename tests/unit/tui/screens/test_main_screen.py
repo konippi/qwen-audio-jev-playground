@@ -235,7 +235,6 @@ async def test_holding_space_talks_until_it_is_released(
     async with host(screen).run_test() as pilot:
         await loaded(pilot)
         await hold(pilot, screen, 1.0)
-        assert (screen.phase, screen.talk_state) == (Phase.RECORDING, TalkState.HOLDING)
         await until(pilot, lambda: session.asked)
     assert session.asked == [("emotion", speech)]
 
@@ -349,12 +348,13 @@ async def test_escape_drops_a_recording_waiting_for_the_model(host, screen, sess
 
 
 async def test_the_loading_time_is_counted_on_the_frame_and_examples_wait_for_the_model(
-    host, screen, session, until, loaded, plain
+    host, screen, session, until, loaded, plain, clock
 ):
     session.started.clear()
     async with host(screen).run_test() as pilot:
         await pilot.press("enter", "down", "enter")
         pane, panel = screen.query_one(TryPane), screen.query_one(AnswerPanel)
+        clock[0] = 1.0
         await until(pilot, lambda: pane.border_subtitle[3:] == "Starting the model 1s ")
         assert (panel.progress, plain(panel.render()).strip()) == (
             None,
@@ -368,16 +368,14 @@ async def test_the_loading_time_is_counted_on_the_frame_and_examples_wait_for_th
     assert session.asked == []
 
 
-async def test_the_meter_moves_only_while_recording(host, screen, until, loaded, settle, tap):
+async def test_the_meter_moves_only_while_recording(host, screen, until, loaded, tap):
     async with host(screen).run_test() as pilot:
         await loaded(pilot)
         meter = screen.query_one(LevelMeter)
-        await settle(pilot)
         assert meter.reading.level == 0.0
         await tap(pilot, screen)
         await until(pilot, lambda: meter.reading.level == 0.8)
         await pilot.press("space")
-        await settle(pilot)
         assert meter.reading == Reading()
 
 

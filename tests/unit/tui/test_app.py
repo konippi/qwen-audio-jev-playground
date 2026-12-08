@@ -1,6 +1,5 @@
-import time
-
 import pytest
+from textual import events
 from textual.binding import Binding
 
 from qwen_audio_jev_playground.tui.key_release import KeyReleased, KeyReleaseDriver
@@ -28,7 +27,7 @@ def test_the_app_reads_keys_with_releases(playground):
 
 @pytest.mark.parametrize(
     ("after", "sent", "state"),
-    [(MIN_HOLD_S, True, TalkState.IDLE), (0.0, False, TalkState.LOCKED)],
+    [(2 * MIN_HOLD_S, True, TalkState.IDLE), (0.0, False, TalkState.LOCKED)],
     ids=["hold", "tap"],
 )
 async def test_a_reported_release_of_space_ends_a_hold_or_locks_a_tap(
@@ -38,9 +37,11 @@ async def test_a_reported_release_of_space_ends_a_hold_or_locks_a_tap(
     async with app.run_test() as pilot:
         await loaded(pilot)
         screen = app.screen
-        await pilot.press("space")
-        release = KeyReleased("space")
-        release.time = time.monotonic() + after
+        press, release = events.Key("space", " "), KeyReleased("space")
+        release.time = press.time + after
+        app.post_message(KeyReleased("space"))  # An earlier release, so no repeat is awaited
+        app.post_message(press)
+        await pilot.pause()
         app.post_message(release)
         await until(pilot, lambda: screen.talk_state is state)
         if sent:
