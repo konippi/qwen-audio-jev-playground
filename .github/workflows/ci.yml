@@ -16,6 +16,36 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: diff
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
+            ':!README.md' \
+            ':!CONTRIBUTING.md' \
+            ':!CODE_OF_CONDUCT.md' \
+            ':!SECURITY.md' \
+            ':!assets/' \
+            ':!.github/ISSUE_TEMPLATE/' \
+            ':!.github/PULL_REQUEST_TEMPLATE.md' \
+            ':!.github/CODEOWNERS' \
+          ; then
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          fi
+
   lint:
     name: lint
     runs-on: ubuntu-26.04-arm
@@ -35,6 +65,8 @@ jobs:
 
   test:
     name: test (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -62,6 +94,8 @@ jobs:
 
   container:
     name: container (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -97,7 +131,7 @@ jobs:
   required-checks-passed:
     name: all required jobs passed
     if: always()
-    needs: [lint, test, container]
+    needs: [changes, lint, test, container]
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions: {}
@@ -105,4 +139,5 @@ jobs:
       - if: always()
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
+          allowed-skips: ${{ needs.changes.outputs.code == 'false' && 'test, container' || '' }}
           jobs: ${{ toJSON(needs) }}
